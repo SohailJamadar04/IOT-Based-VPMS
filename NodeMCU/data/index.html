@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Parking System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(0, 0, 0, 0.85);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px;
+      backdrop-filter: blur(6px);
+    }
+
+    .navbar .logo {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .navbar .links a {
+      color: white;
+      text-decoration: none;
+      margin-left: 28px;
+      font-size: 16px;
+      position: relative;
+    }
+
+    .navbar .links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background: #00c6ff;
+      transition: width 0.3s ease;
+    }
+
+    .navbar .links a:hover::after {
+      width: 100%;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 15px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      color: #2c3e50;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 20px;
+    }
+
+    .slot {
+      height: 100px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 18px;
+      color: white;
+      cursor: default;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .slot:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .free {
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+    }
+
+    .occupied {
+      background: linear-gradient(135deg, #e52d27, #b31217);
+    }
+
+    /* Footer */
+    .footer {
+      background: rgba(0, 0, 0, 0.85);
+      color: white;
+      text-align: center;
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="logo">Smart Parking</div>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="user.html">User</a>
+      <a href="login.html">Admin</a>
+      <a href="about.html">About Us</a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="container">
+      <h1>Parking Slot Status</h1>
+      <div class="slots" id="slots"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    © 2025 Smart Parking | All Rights Reserved
+  </div>
+
+  <script>
+    function updateSlots() {
+      fetch('/api/status')
+        .then(res => res.json())
+        .then(data => {
+          const container = document.getElementById('slots');
+          container.innerHTML = '';
+          data.forEach((status, i) => {
+            const div = document.createElement('div');
+            div.className = 'slot ' + (status === 0 ? 'free' : 'occupied');
+            div.textContent = 'Slot ' + (i + 1);
+            container.appendChild(div);
+          });
+        })
+        .catch(err => console.error('Error fetching status:', err));
+    }
+
+    setInterval(updateSlots, 2000);
+    updateSlots();
+  </script>
+</body>
+
+</html>

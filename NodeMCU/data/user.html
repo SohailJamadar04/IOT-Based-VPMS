@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard - Parking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 40px;
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar .links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .navbar .links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: #00c6ff;
+            transition: width 0.3s ease;
+        }
+
+        .navbar .links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        input,
+        button {
+            width: 100%;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box; /* ✅ ensures padding doesn’t break alignment */
+        }
+
+        input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 6px rgba(52, 152, 219, 0.6);
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .balance {
+            font-size: 20px;
+            margin: 15px 0;
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">Smart Parking</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="user.html">User</a>
+            <a href="login.html">Admin</a>
+            <a href="about.html">About Us</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="container">
+            <h1>User Dashboard</h1>
+
+            <input type="text" id="vehicle" placeholder="Enter Vehicle Number">
+            <button onclick="loadUser()">Load User</button>
+
+            <div id="userPanel" style="display:none;">
+                <div class="balance">Wallet Balance: ₹<span id="balance">0</span></div>
+                <input type="number" id="topupAmount" placeholder="Enter Top-up Amount">
+                <button onclick="topUp()">Top Up Wallet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2025 Smart Parking | All Rights Reserved
+    </div>
+
+    <script>
+        let currentVehicle = "";
+
+        // Get query param (?veh=XYZ)
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        window.onload = () => {
+            const veh = getQueryParam("veh");
+            if (veh) {
+                document.getElementById('vehicle').value = veh;
+                loadUser();
+            }
+        };
+
+        function loadUser() {
+            currentVehicle = document.getElementById('vehicle').value.trim();
+            if (!currentVehicle) {
+                alert("Enter vehicle number");
+                return;
+            }
+            fetch('/api/user/' + currentVehicle)
+                .then(res => {
+                    if (!res.ok) throw new Error("User not found");
+                    return res.json();
+                })
+                .then(user => {
+                    document.getElementById('balance').textContent = user.balance;
+                    document.getElementById('userPanel').style.display = "block";
+                })
+                .catch(err => alert(err.message));
+        }
+
+        function topUp() {
+            const amt = document.getElementById('topupAmount').value;
+            if (!amt || amt <= 0) {
+                alert("Enter a valid amount");
+                return;
+            }
+            fetch('/api/topup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicle: currentVehicle, amount: parseInt(amt) })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error("Top-up failed");
+                    return res.json();
+                })
+                .then(user => {
+                    document.getElementById('balance').textContent = user.balance;
+                    document.getElementById('topupAmount').value = "";
+                })
+                .catch(err => alert(err.message));
+        }
+    </script>
+</body>
+
+</html>

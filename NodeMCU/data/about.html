@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>About Us - Smart Parking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 40px;
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar .links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .navbar .links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: #00c6ff;
+            transition: width 0.3s ease;
+        }
+
+        .navbar .links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        h2 {
+            margin-top: 20px;
+            color: #16a085;
+            font-size: 1.3rem;
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        ul {
+            margin: 10px 0 20px 20px;
+            color: #333;
+        }
+
+        /* Footer */
+        .footer {
+            background: #000;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">Smart Parking</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="user.html">User</a>
+            <a href="login.html">Admin</a>
+            <a href="about.html">about us</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="container">
+            <h1>About Our Project</h1>
+
+            <h2>Project Title</h2>
+            <p><b>IOT Based VEHICLE PARKING MANAGEMENT SYSTEM</b></p>
+
+            <h2>Team Members</h2>
+            <ul>
+                <li>Member 1 – Faisal Jagdal - 2MM22CS020</li>
+                <li>Member 2 – Farhan Siddibilal - 2MM22CS021</li>
+                <li>Member 3 – Sohail Jamadar - 2MM22CS072</li>
+                <li>Member 4 – Yasararafath Mujawar - 2MM22CS094</li>
+            </ul>
+
+            <h2>Guide / Mentor</h2>
+            <p><b>Asst Prof. Hanumant Pujar</b></p>
+
+            <h2>System Overview</h2>
+            <p>
+                This project aims to automate the vehicle parking process using IoT technology.
+                The system detects the availability of parking slots using IR sensors,
+                controls entry and exit gates with servo motors, and updates the slot
+                availability in real time on a web dashboard via NodeMCU.
+            </p>
+
+            <h2>Features</h2>
+            <ul>
+                <li>Real-time parking slot monitoring</li>
+                <li>Automated gate control using RFID</li>
+                <li>Web dashboard for users and admin</li>
+                <li>Wallet system for users</li>
+                <li>Secure login for admin</li>
+            </ul>
+
+            <h2>Working Principle</h2>
+            <p>
+                IR sensors detect whether a slot is occupied or free. The status is sent
+                to the NodeMCU, which updates the central server and web interface.
+                Gates are controlled via RFID-based authentication, ensuring only
+                registered users can access parking. The system ensures transparency,
+                automation, and efficient use of parking spaces.
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2025 Smart Parking | All Rights Reserved
+    </div>
+</body>
+
+</html>

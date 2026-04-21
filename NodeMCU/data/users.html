@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registered Users - Smart Parking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 40px;
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar .links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .navbar .links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: #00c6ff;
+            transition: width 0.3s ease;
+        }
+
+        .navbar .links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 1100px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        /* Search bar */
+        .search-bar {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .search-bar input {
+            width: 300px;
+            max-width: 80%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        table th {
+            background: #3498db;
+            color: white;
+        }
+
+        table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        table tr:hover {
+            background: #f1f1f1;
+        }
+
+        button.action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: white;
+        }
+
+        button.edit {
+            background: #5ec2f5;
+        }
+
+        button.edit:hover {
+            background: #0037ad;
+        }
+
+        button.delete {
+            background: #e74c3c;
+        }
+
+        button.delete:hover {
+            background: #c0392b;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">Smart Parking</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="user.html">User</a>
+            <a href="admin.html">Admin</a>
+            <a href="about.html">About Us</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="container">
+            <h1>Registered Users</h1>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by Vehicle No or Name..."
+                    onkeyup="filterUsers()">
+            </div>
+
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Vehicle No</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>RFID UID</th>
+                        <th>Balance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Filled dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer -->
+  <div class="footer">
+    © 2025 Smart Parking | All Rights Reserved
+  </div>
+
+    <script>
+        let allUsers = [];
+
+        function loadUsers() {
+            fetch('/api/users')
+                .then(res => res.json())
+                .then(users => {
+                    allUsers = users;
+                    renderTable(users);
+                })
+                .catch(err => {
+                    console.error("Error fetching users:", err);
+                    document.querySelector('#usersTable tbody').innerHTML =
+                        `<tr><td colspan="7">Error loading users</td></tr>`;
+                });
+        }
+
+        function renderTable(users) {
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = "";
+
+            if (users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7">No users found</td></tr>`;
+                return;
+            }
+
+            users.forEach(u => {
+                const row = `
+                    <tr>
+                        <td>${u.vehicle}</td>
+                        <td>${u.name}</td>
+                        <td>${u.phone}</td>
+                        <td>${u.email}</td>
+                        <td>${u.rfid}</td>
+                        <td>${u.balance}</td>
+                        <td>
+                            <button class="action edit" onclick="editUID('${u.vehicle}')">Edit UID</button>
+                            <button class="action edit" onclick="editPhone('${u.vehicle}')">Edit Phone</button>
+                            <button class="action edit" onclick="editEmail('${u.vehicle}')">Edit Email</button>
+                            <button class="action delete" onclick="deleteUser('${u.vehicle}')">Delete User</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function filterUsers() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const filtered = allUsers.filter(u =>
+                u.vehicle.toLowerCase().includes(query) ||
+                u.name.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        function editUID(vehicle) {
+            const newUID = prompt("Enter new RFID UID for vehicle " + vehicle + ":");
+            if (!newUID) return;
+
+            fetch('/api/update_user', {   // ✅ fixed endpoint
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicle, rfid: newUID })   // ✅ send field 'rfid'
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    loadUsers();
+                })
+                .catch(err => alert("Error: " + err));
+        }
+
+        function editPhone(vehicle) {
+            const newPhone = prompt("Enter new Phone Number " + vehicle + ":");
+            if (!newPhone) return;
+
+            fetch('/api/update_user', {   // ✅ fixed endpoint
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicle, phone: newPhone })   // ✅ send field 'rfid'
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    loadUsers();
+                })
+                .catch(err => alert("Error: " + err));
+        }
+
+        function editEmail(vehicle) {
+            const newEmail = prompt("Enter new Email ID " + vehicle + ":");
+            if (!newEmail) return;
+
+            fetch('/api/update_user', {   // ✅ fixed endpoint
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicle, email: newEmail })   // ✅ send field 'rfid'
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    loadUsers();
+                })
+                .catch(err => alert("Error: " + err));
+        }
+
+        function deleteUser(vehicle) {
+            if (!confirm("Are you sure you want to delete user with vehicle " + vehicle + "?")) return;
+
+            fetch('/api/delete_user', {   // ✅ keep same endpoint
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vehicle })   // ✅ send vehicle properly
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    loadUsers();
+                })
+                .catch(err => alert("Error: " + err));
+        }
+
+        window.onload = loadUsers;
+    </script>
+
+</body>
+
+</html>

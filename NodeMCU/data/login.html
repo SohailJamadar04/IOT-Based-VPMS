@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Parking Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 40px;
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar .links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .navbar .links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: #00c6ff;
+            transition: width 0.3s ease;
+        }
+
+        .navbar .links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 350px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        h2 {
+            margin: 0 0 20px;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        h3 {
+            margin: 15px 0 10px;
+            font-size: 1rem;
+            color: #34495e;
+        }
+
+        input,
+        button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            box-sizing: border-box; /* ✅ ensures padding doesn’t break alignment */
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 4px rgba(52, 152, 219, 0.6);
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">Smart Parking</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="user.html">User</a>
+            <a href="login.html">Admin</a>
+            <a href="about.html">About Us</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="container">
+            <h2>Admin Login</h2>
+            <!-- Admin Login -->
+            <div class="section">
+                <input type="password" id="adminPass" placeholder="Enter Admin Password">
+                <button onclick="loginAdmin()">Login as Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2025 Smart Parking | All Rights Reserved
+    </div>
+
+    <script>
+        function loginAdmin() {
+            const pass = document.getElementById('adminPass').value;
+
+            fetch('/api/admin_login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        window.location.href = "/admin.html";
+                    } else {
+                        alert("Invalid Admin Password");
+                    }
+                })
+                .catch(err => alert("Error: " + err));
+        }
+
+        function loginUser() {
+            const veh = document.getElementById('vehNumber').value.trim();
+            if (veh.length === 0) {
+                alert("Enter vehicle number");
+                return;
+            }
+            window.location.href = "/user.html?veh=" + encodeURIComponent(veh);
+        }
+    </script>
+</body>
+
+</html>

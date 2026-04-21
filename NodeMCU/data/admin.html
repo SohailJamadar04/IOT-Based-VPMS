@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - Parking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 40px;
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar .links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .navbar .links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: #00c6ff;
+            transition: width 0.3s ease;
+        }
+
+        .navbar .links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        input,
+        button {
+            margin: 8px 0;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .msg {
+            text-align: center;
+            font-weight: 600;
+            margin-top: 12px;
+            color: #16a085;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            font-size: 14px;
+        }
+
+        /* Extra spacing for button */
+        .view-users {
+            margin-top: 15px;
+            background: #2ecc71;
+        }
+
+        .view-users:hover {
+            background: #27ae60;
+        }
+
+        /* Smaller scan button */
+        .scan-btn {
+            padding: 8px 14px;
+            font-size: 13px;
+            width: auto;
+            background: #9b59b6;
+            white-space: nowrap;
+        }
+
+        .uid-display {
+            margin-top: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">Smart Parking</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="user.html">User</a>
+            <a href="login.html">Admin</a>
+            <a href="about.html">About Us</a>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="container">
+            <h1>Register New User</h1>
+            <form id="regForm">
+                <input type="text" id="vehicle" placeholder="Vehicle Number" required>
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="text" id="phone" placeholder="Phone Number" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <div style="display: flex; gap: 10px; align-items: center; margin: 8px 0;">
+                    <input type="text" id="rfid" placeholder="RFID UID" required style="flex: 1;">
+                    <button type="button" class="scan-btn" onclick="scanUID()">Scan</button>
+                </div>
+                <!-- Show scanned UID -->
+                <div class="uid-display" id="uidDisplay"></div>
+
+                <button type="submit">Register User</button>
+                <div class="msg" id="msg"></div>
+            </form>
+
+            <button class="view-users" onclick="window.location.href='users.html'">
+                View Registered Users
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2025 Smart Parking | All Rights Reserved
+    </div>
+
+    <script>
+        document.getElementById('regForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const data = {
+                vehicle: document.getElementById('vehicle').value.trim(),
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                rfid: document.getElementById('rfid').value.trim(),
+                balance: 0
+            };
+
+            fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    document.getElementById('msg').textContent = msg;
+                    document.getElementById('regForm').reset();
+                    document.getElementById('uidDisplay').textContent = "";
+                })
+                .catch(err => {
+                    document.getElementById('msg').textContent = "Error: " + err;
+                });
+        });
+
+        function scanUID() {
+            document.getElementById('msg').textContent = "Waiting for card scan...";
+
+            fetch('/api/scanUID')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.uid) {
+                        document.getElementById('rfid').value = data.uid;
+                        document.getElementById('uidDisplay').textContent = "Scanned UID: " + data.uid;
+                        document.getElementById('msg').textContent = "Card scanned successfully!";
+                    } else {
+                        document.getElementById('msg').textContent = "No card detected. Try again.";
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('msg').textContent = "Error: " + err;
+                });
+        }
+    </script>
+</body>
+
+</html>
